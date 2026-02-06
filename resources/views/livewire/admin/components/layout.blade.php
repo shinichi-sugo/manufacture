@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="user-id" content="{{ Auth::id() }}">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
-        <title>{{ config('app.name') }}</title>
+        <title>{{ config('app.name') }} - 社内用</title>
         @vite(['resources/js/admin.js'], 'build/admin')
         @livewireStyles
     </head>
