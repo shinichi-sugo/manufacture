@@ -2,47 +2,91 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Cache;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, HasApiTokens, Notifiable;
+
+    protected $connection = 'user-db';
 
     /**
      * The attributes that are mass assignable.
      *
-     * @var list<string>
+     * @var array<int, string>
      */
     protected $fillable = [
         'name',
+        'furigana',
+        'zip',
+        'prefecture_id',
+        'address',
+        'phone_prefix',
+        'phone',
+        'phone_hash',
         'email',
+        'email_hash',
         'password',
+        'verify_code',
+        'authn_cred_id',
+        'authn_public_key',
+        'authn_sign_count',
+        'current_session_id',
+        'is_active',
+        'via_system',
+        'deleted',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
-    protected $hidden = [
-        'password',
-        'remember_token',
+    protected $casts = [
+        'name' => 'encrypted',
+        'furigana' => 'encrypted',
+        'zip' => 'encrypted',
+        'address' => 'encrypted',
+        'phone' => 'encrypted',
+        'email' => 'encrypted',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
+    public static function gen()
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        $self = new self;
+        $self->phone_prefix = '+81';
+        $self->address = '';
+        $self->deleted = false;
+        return $self;
+    }
+
+    public function updateCurrentSession($sessionId)
+    {
+        // 古いセッションがあれば削除
+        if ($this->current_session_id) {
+            $this->destroySession($this->current_session_id);
+        }
+
+        // 新しいセッションIDを保存
+        $this->update(['current_session_id' => $sessionId]);
+    }
+
+    public function destroySession($sessionId)
+    {
+        // Redisからセッションを削除
+        $sessionKey = config('session.cookie') . ':' . $sessionId;
+        Cache::forget($sessionKey);
+    }
+
+    public function logoutOtherSessions()
+    {
+        if ($this->current_session_id) {
+            $this->destroySession($this->current_session_id);
+        }
+    }
+
+    public static function genCode()
+    {
+        return str_pad(random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
     }
 }

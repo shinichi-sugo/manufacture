@@ -123,4 +123,20 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | 追加
+    |--------------------------------------------------------------------------
+    |
+    |
+    */
+    // URL
+    'admin_url' => env('APP_ADMIN_URL'),
+
+    // database
+    'hash_salt' => env('HASH_SALT'),
+
+    // AWS
+    'aws_s3_module' => env('AWS_S3_MODULE'),
+    'aws_s3_url' => env('AWS_S3_URL'),
 ];

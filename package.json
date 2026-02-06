@@ -3,15 +3,21 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
-        "dev": "vite"
+        "build:front": "vite build --config vite.front.config.js",
+        "build:admin": "vite build --config vite.admin.config.js",
+        "dev:front": "vite --config vite.front.config.js",
+        "dev:admin": "vite --config vite.admin.config.js"
     },
     "devDependencies": {
-        "@tailwindcss/vite": "^4.0.0",
         "axios": "^1.8.2",
         "concurrently": "^9.0.1",
         "laravel-vite-plugin": "^1.2.0",
-        "tailwindcss": "^4.0.0",
+        "sass-embedded": "^1.97.3",
         "vite": "^6.2.4"
+    },
+    "dependencies": {
+        "@popperjs/core": "^2.11.8",
+        "bootstrap": "^5.3.8",
+        "jquery": "^4.0.0"
     }
 }
